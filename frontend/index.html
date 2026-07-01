@@ -1,0 +1,41 @@
+<html>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.18.0/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <body>
+        <div class="main w-full h-screen p-10 bg-zinc-900 flex justify-between text-zinc-100">
+            <div id="allNotes" class="box1 bg-zinc-800 rounded-md p-5 w-2/5 ">Loading...</div>
+            <div class="box2 w-2/5 bg-zinc-800 rounded-md p-5 flex flex-col gap-3 items-center justify-center">
+                <input id="noteInput"class= "px-4 py-2 outline-none border-1 border-zinc-100 rounded-full font-thin text-xl" type="text" placeholder="note description"/>
+                <button onclick="addNote()" class="cursor-pointer px-3 py-2 font-semibold bg-blue-600 rounded-full">Add note</button>
+            </div>
+        </div>
+    </body>
+    <script>
+        async function getNotes(){
+            const response = await axios.get('http://localhost:3000/notes',{
+                headers:{
+                    token:localStorage.getItem('token')
+                }
+            });
+            const notes = response.data.notes;
+            const box1 = document.getElementById('allNotes');
+            box1.innerHTML = "";
+            for(let i=0;i<notes.length;i++){
+                const newDiv = document.createElement('div');
+                newDiv.innerHTML = notes[i].note;
+                newDiv.className = "px-5 py-2 rounded border-1 border-1 mb-2"
+                box1.appendChild(newDiv);
+            }
+        }
+        getNotes();
+        async function addNote(){
+            const note = document.getElementById('noteInput');
+            await axios.post('http://localhost:3000/notes',{note:note.value},{headers:{token:localStorage.getItem('token')}});
+            //DOM
+            let newDiv = document.createElement('div');
+            newDiv.className= "px-5 py-2 rounded border-1 border-1 mb-2"
+            newDiv.innerHTML = note.value;
+            document.getElementById('allNotes').appendChild(newDiv);
+        }
+    </script>
+</html>
